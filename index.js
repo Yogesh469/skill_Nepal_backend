@@ -18,11 +18,15 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
+// CORS configuration
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        "http://localhost:5174"
-    ],
+    origin: allowedOrigins,
     credentials: true
 }));
 
@@ -34,7 +38,7 @@ app.use(async (req, res, next) => {
     } catch (error) {
         console.error("Database connection failed:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Database connection failed"
         });
     }
@@ -42,7 +46,7 @@ app.use(async (req, res, next) => {
 
 // Home route
 app.get("/", (req, res) => {
-    res.send("Hello, this is Skill Nepal AI Backend!");
+    res.status(200).send("Hello, this is Skill Nepal AI Backend!");
 });
 
 // API routes
@@ -52,9 +56,14 @@ app.use("/resumeanalapi", Resumeanalrouter);
 app.use("/interviewapi", Interviewrouter);
 app.use("/paymentapi", payrouter);
 
-// Server
-const PORT = process.env.PORT || 9000;
+// Start server locally only
+if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 9000;
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+
+// Export Express app for Vercel
+export default app;
