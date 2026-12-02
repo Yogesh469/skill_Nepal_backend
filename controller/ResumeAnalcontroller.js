@@ -1,4 +1,5 @@
 
+import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import { analyzeResume } from "../services/ResumeAnal.js";
 import ResumeAnalschema from "../models/ResumeAnalschema.js";
@@ -18,7 +19,8 @@ export const ResumeAnal = async (req, res) => {
 
 
         parser = new PDFParse({
-            data: req.file.buffer
+            data: req.file.buffer,
+            CanvasFactory
         });
 
 
